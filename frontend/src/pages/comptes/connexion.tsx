@@ -1,3 +1,7 @@
+// Pages de connexion : /connexion (client) et /admin/connexion (vendeur). Email seulement.
+// Données : POST /api/auth/connexion avec { email, espace }
+// Backend : routes/comptes.py, requêtes dans requetes/comptes.py.
+
 import { Loader2Icon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";

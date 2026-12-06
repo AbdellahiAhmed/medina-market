@@ -12,7 +12,7 @@ from functools import wraps
 from flask import current_app, g, request
 
 from requetes import comptes
-from validation import ErreurHttp
+from outils.validation import ErreurHttp
 
 COOKIE = "medina_session"
 DUREE_SESSION = timedelta(days=7)

@@ -1,3 +1,7 @@
+// Espace client, /compte/commandes : les commandes du client connecté, la plus récente d'abord.
+// Données : GET /api/moi/commandes
+// Backend : routes/commandes.py, requêtes dans requetes/commandes.py (commandes_du_client).
+
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";

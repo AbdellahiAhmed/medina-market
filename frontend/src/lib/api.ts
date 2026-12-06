@@ -1,4 +1,5 @@
-// Client HTTP de l'API Express (même origine : le cookie de session suit seul).
+// Appels à l'API Flask (backend/). api("/produits") appelle http://localhost:3000/api/produits.
+// Le cookie de session est envoyé automatiquement (même adresse que l'interface).
 
 export class ErreurApi extends Error {
     readonly statut: number;
@@ -26,6 +27,7 @@ export async function api<T>(chemin: string, options: { methode?: string; corps?
     return corps as T;
 }
 
+// Transforme { q: "kilim", page: 2 } en "q=kilim&page=2" (les valeurs vides sont ignorées).
 export const versParams = (valeurs: Record<string, string | number | boolean | undefined | null>) =>
     new URLSearchParams(
         Object.entries(valeurs)
@@ -73,7 +75,6 @@ export interface ProduitResume {
     promotion?: { pourcentage: number; date_fin?: string };
     evaluation?: { moyenne: number | null; nb_avis: number };
     variantes?: Variante[];
-    score?: number;
 }
 
 export interface Produit extends ProduitResume {

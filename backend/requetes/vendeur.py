@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 
 from pymongo import ReturnDocument
 
+from requetes.catalogue import recherche_par_nom
+
 
 # A4 : la boutique et son taux de commission.
 # La commission est calculée ensuite comme dans A4 : chiffre d'affaires × taux_commission.
@@ -56,7 +58,7 @@ def meilleures_ventes(db, vendeur_id, annee):
             "quantite": {"$sum": "$lignes.quantite"},
             "chiffreAffaires": {"$sum": {"$multiply": ["$lignes.prix_unitaire", "$lignes.quantite"]}},
         }},
-        {"$sort": {"quantite": -1}},
+        {"$sort": {"quantite": -1, "chiffreAffaires": -1}},  # à quantité égale, le plus gros chiffre d'affaires d'abord
         {"$limit": 10},
         {"$set": {"chiffreAffaires": {"$round": ["$chiffreAffaires", 2]}}},
     ]))
@@ -101,10 +103,11 @@ def etat_catalogue(db, vendeur_id):
 
 
 # Les produits du vendeur, les ruptures de stock en premier.
-def produits_du_vendeur(db, vendeur_id, q, saut, limite):
+# La recherche par nom est la même que dans le catalogue (R8).
+def produits_du_vendeur(db, vendeur_id, recherche, saut, limite):
     filtre = {"vendeur_id": vendeur_id}
-    if q:
-        filtre["$text"] = {"$search": q}
+    if recherche:
+        filtre["nom"] = recherche_par_nom(recherche)
     produits = db.produits.find(
         filtre,
         {"sku": 1, "nom": 1, "categorie": 1, "sous_categorie": 1, "prix": 1, "promotion": 1,

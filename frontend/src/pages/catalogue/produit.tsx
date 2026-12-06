@@ -1,3 +1,7 @@
+// Page d'un produit, /produits/<id> : la fiche, les avis, et le panneau pour commander.
+// Données : GET /api/produits/<id>, GET /api/produits/<id>/avis, POST /api/commandes (bouton « Commander »).
+// Backend : routes/catalogue.py et routes/commandes.py ; requêtes dans requetes/catalogue.py et requetes/commandes.py (U6, U4).
+
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftIcon, BadgeCheckIcon, Loader2Icon, MapPinIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";

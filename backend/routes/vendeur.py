@@ -4,10 +4,10 @@ import math
 
 from flask import Blueprint, current_app, g, jsonify, request
 
-from prix import avec_prix_actuel
+from outils.prix import avec_prix_actuel
 from requetes import vendeur as requetes_vendeur
-from sessions import exiger
-from validation import ErreurHttp, identifiant, nombre, pagination, parametre, texte
+from outils.sessions import exiger
+from outils.validation import ErreurHttp, identifiant, nombre, pagination, parametre, texte
 
 TAILLES = ["XS", "S", "M", "L", "XL", "XXL"]
 
@@ -65,9 +65,9 @@ def tableau_de_bord():
 
 @bp.get("/produits")
 def produits():
-    q = texte(parametre(request.args, "q"), "q", max=80)
+    recherche = texte(parametre(request.args, "q"), "q", max=80)
     page, limite, saut = pagination(request.args, limite_par_defaut=20, limite_max=50)
-    liste, total = requetes_vendeur.produits_du_vendeur(current_app.db, g.session["vendeur_id"], q, saut, limite)
+    liste, total = requetes_vendeur.produits_du_vendeur(current_app.db, g.session["vendeur_id"], recherche, saut, limite)
     return jsonify(produits=[avec_prix_actuel(p) for p in liste], page=page, limite=limite,
                    total=total, pages=math.ceil(total / limite))
 

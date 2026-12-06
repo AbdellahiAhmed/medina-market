@@ -1,3 +1,7 @@
+// Page d'accueil, / : le catalogue.
+// Données : GET /api/meta (catégories, tags) et GET /api/produits (liste filtrée).
+// Backend : routes/catalogue.py, requêtes dans requetes/catalogue.py (R1, R3, R8, A1).
+
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CheckIcon, SearchIcon, XIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -16,6 +20,8 @@ import { cn } from "@/lib/utils";
 const TOUS = "tous";
 
 export function PageCatalogue() {
+    // Les filtres sont gardés dans l'adresse de la page, par exemple /?q=kilim&categorie=Artisanat.
+    // On peut donc partager le lien, et le bouton « retour » du navigateur fonctionne.
     const [params, setParams] = useSearchParams();
     const filtres = {
         q: params.get("q") ?? "",
@@ -27,24 +33,38 @@ export function PageCatalogue() {
         tri: params.get("tri") ?? "",
         page: Number(params.get("page")) || 1,
     };
+    // Le texte tapé dans la barre de recherche (pas encore envoyé).
     const [recherche, setRecherche] = useState(filtres.q);
-    const changer = (modifs: Partial<Record<keyof typeof filtres, string | boolean | number>>) => {
-        const suivant = { ...filtres, page: 1, ...modifs };
-        setParams(versParams({ ...suivant, page: Number(suivant.page) > 1 ? suivant.page : undefined }));
-    };
-    const effacer = () => { setRecherche(""); setParams({}); };
 
+    // Change un ou plusieurs filtres dans l'adresse et revient à la page 1.
+    // Exemple : changer({ categorie: "Mode" }) donne /?categorie=Mode
+    function changer(nouveaux: Partial<Record<keyof typeof filtres, string | boolean | number>>) {
+        setParams(versParams({ ...filtres, page: 1, ...nouveaux }));
+    }
+
+    function effacer() {
+        setRecherche("");
+        setParams({});
+    }
+
+    // Recherche par nom de produit, quand on clique sur « Rechercher » (ou Entrée) :
+    // 1. le texte tapé devient ?q=... dans l'adresse ;
+    // 2. la liste se recharge avec GET /api/produits?q=... ;
+    // 3. le backend cherche les produits dont le nom contient ce texte (R8, requetes/catalogue.py).
+    function rechercher(e: FormEvent) {
+        e.preventDefault(); // le formulaire ne recharge pas la page
+        changer({ q: recherche.trim() });
+    }
+
+    // Catégories (avec leur nombre de produits) et tags, pour les filtres.
     const meta = useQuery({ queryKey: ["meta"], queryFn: () => api<Meta>("/meta"), staleTime: 10 * 60 * 1000 });
+
+    // Les produits : relancé automatiquement à chaque changement de filtres.
     const liste = useQuery({
         queryKey: ["produits", filtres],
         queryFn: () => api<Page<ProduitResume>>(`/produits?${versParams({ ...filtres, limite: 12 })}`),
         placeholderData: keepPreviousData,
     });
-
-    const rechercher = (e: FormEvent) => {
-        e.preventDefault();
-        changer({ q: recherche.trim(), tri: "" });
-    };
     const actifs = Boolean(filtres.q || filtres.categorie || filtres.tag || filtres.prixMin || filtres.prixMax || filtres.enStock);
 
     return (
@@ -59,7 +79,7 @@ export function PageCatalogue() {
                         <div className="relative flex-1">
                             <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
                             <Input value={recherche} onChange={(e) => setRecherche(e.target.value)} type="search"
-                                placeholder="Kilim, huile d'olive, chéchia…" aria-label="Rechercher un produit"
+                                placeholder="Nom du produit : kilim, huile d'olive…" aria-label="Rechercher un produit par son nom"
                                 className="h-12 bg-card pl-10 text-base" />
                         </div>
                         <Button type="submit" className="h-12 px-6 text-base">Rechercher</Button>
@@ -102,8 +122,7 @@ export function PageCatalogue() {
                         <Select value={filtres.tri || TOUS} onValueChange={(v) => changer({ tri: v === TOUS ? "" : v })}>
                             <SelectTrigger id="tri" className="h-10 w-full"><SelectValue /></SelectTrigger>
                             <SelectContent>
-                                <SelectItem value={TOUS}>{filtres.q ? "Pertinence" : "Prix croissant"}</SelectItem>
-                                {filtres.q && <SelectItem value="prix_asc">Prix croissant</SelectItem>}
+                                <SelectItem value={TOUS}>Prix croissant</SelectItem>
                                 <SelectItem value="prix_desc">Prix décroissant</SelectItem>
                                 <SelectItem value="note">Mieux notés</SelectItem>
                                 <SelectItem value="recent">Nouveautés</SelectItem>

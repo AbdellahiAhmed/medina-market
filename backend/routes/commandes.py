@@ -5,10 +5,10 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, current_app, g, jsonify, request
 
-from prix import arrondi, prix_actuel
+from outils.prix import arrondi, prix_actuel
 from requetes import commandes
-from sessions import exiger
-from validation import ErreurHttp, choix, identifiant, nombre, objet_json, pagination
+from outils.sessions import exiger
+from outils.validation import ErreurHttp, choix, identifiant, nombre, objet_json, pagination
 
 MODES_PAIEMENT = ["carte_bancaire", "e-dinar", "virement", "paiement_a_la_livraison"]
 TRANSPORTEURS = ["Aramex", "First Delivery", "Intigo", "Rapid-Poste"]

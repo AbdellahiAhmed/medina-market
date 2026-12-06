@@ -19,8 +19,8 @@ python3 -m venv .venv
 cp .env.example .env
 
 # 2. L'interface
-npm --prefix web install
-npm --prefix web run build
+npm --prefix frontend install
+npm --prefix frontend run build
 
 # 3. Démarrer
 cd backend
@@ -63,7 +63,7 @@ Toutes les requêtes MongoDB sont dans le dossier `backend/requetes/`, avec un f
 |---|---|---|---|
 | Catalogue : filtres et tri | `catalogue.py` | `filtre_catalogue`, `lister_produits` | R1, R3 |
 | Catalogue : nombre de produits par catégorie | `catalogue.py` | `compter_par_categorie` | A1 |
-| Recherche (ex. « kilim ») | `catalogue.py` | `filtre_catalogue` | |
+| Recherche par nom (ex. « kilim ») | `catalogue.py` | `recherche_par_nom` | R8 |
 | Fiche produit et avis | `catalogue.py` | `fiche_produit`, `avis_du_produit` | |
 | Commander : le stock baisse | `commandes.py` | `reserver_stock` | U6 |
 | Commander : numéro de commande | `commandes.py` | `prochain_numero` | U4 |
@@ -72,6 +72,7 @@ Toutes les requêtes MongoDB sont dans le dossier `backend/requetes/`, avec un f
 | Tableau de bord : meilleures ventes | `vendeur.py` | `meilleures_ventes` | A3 |
 | Tableau de bord : commission | `vendeur.py` | `boutique` | A4 |
 | Tableau de bord : notes et stock | `vendeur.py` | `notes_par_categorie`, `etat_catalogue` | |
+| Vendeur : chercher un de ses produits | `vendeur.py` | `produits_du_vendeur` | R8 |
 | Vendeur : modifier le stock | `vendeur.py` | `modifier_stock` | |
 | Vendeur : commandes reçues | `vendeur.py` | `commandes_recues` | |
 | Connexion | `comptes.py` | `client_par_email`, `vendeur_par_email` | |
@@ -79,15 +80,29 @@ Toutes les requêtes MongoDB sont dans le dossier `backend/requetes/`, avec un f
 
 ## Organisation du code
 
+Le backend et le frontend utilisent les mêmes quatre noms : **catalogue**, **commandes**, **vendeur**, **comptes**. Pour un écran donné, on trouve donc la page, la route et la requête sous le même nom.
+
+| Partie | Page React (`frontend/src/pages/`) | Route Flask (`backend/routes/`) | Requêtes (`backend/requetes/`) |
+|---|---|---|---|
+| Catalogue | `catalogue/catalogue.tsx`, `catalogue/produit.tsx` | `catalogue.py` | `catalogue.py` |
+| Commandes du client | `commandes/mes-commandes.tsx` (+ bouton Commander de `produit.tsx`) | `commandes.py` | `commandes.py` |
+| Espace vendeur | `vendeur/tableau-de-bord.tsx`, `vendeur/mes-produits.tsx`, `vendeur/commandes-recues.tsx` | `vendeur.py` | `vendeur.py` |
+| Connexion | `comptes/connexion.tsx` | `comptes.py` | `comptes.py` |
+
+Chaque page commence par un commentaire qui indique son adresse, l'API qu'elle appelle et les fichiers backend concernés. La liste de toutes les adresses est dans `frontend/src/App.tsx`.
+
 ```
 backend/
-  app.py          démarre le serveur et sert l'interface
-  requetes/       toutes les requêtes MongoDB
-  routes/         les adresses de l'API (/api/...), qui appellent requetes/
-  sessions.py     la connexion et les deux espaces (client, vendeur)
-  validation.py   vérifie ce qu'envoie le navigateur (bloque l'injection NoSQL)
-  tests/          les tests de l'API
-web/              l'interface React
+  app.py            démarre le serveur et sert l'interface
+  requetes/         toutes les requêtes MongoDB
+  routes/           les adresses de l'API (/api/...), qui appellent requetes/
+  outils/           connexion à la base, sessions, vérification des entrées, calcul des prix
+  tests/            les tests de l'API
+frontend/src/
+  App.tsx           la liste des adresses de l'application
+  pages/            un dossier par partie (catalogue, commandes, vendeur, comptes)
+  components/       éléments partagés : mise en page, prix, statuts ; ui/ = composants shadcn
+  lib/              api.ts (appels à l'API), auth.tsx (connexion)
 ```
 
 ## Limites

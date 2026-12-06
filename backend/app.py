@@ -1,6 +1,6 @@
-"""Application Flask : API /api/... et interface React construite (web/dist).
+"""Application Flask : API /api/... et interface React construite (frontend/dist).
 
-Lancement : python app.py (depuis backend/, après `npm --prefix ../web run build`).
+Lancement : python app.py (depuis backend/, après `npm --prefix ../frontend run build`).
 """
 import logging
 import os
@@ -13,11 +13,11 @@ from flask.json.provider import DefaultJSONProvider
 from pymongo.errors import DuplicateKeyError
 from werkzeug.exceptions import HTTPException
 
-import sessions
+from outils import sessions
 from routes import catalogue, commandes, comptes, vendeur
-from validation import ErreurHttp
+from outils.validation import ErreurHttp
 
-INTERFACE = Path(__file__).resolve().parent.parent / "web" / "dist"
+INTERFACE = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 
 class JsonMongo(DefaultJSONProvider):
@@ -80,12 +80,12 @@ def creer_app(db):
         app.logger.exception(e)
         return jsonify(erreur="Erreur interne du serveur"), 500
 
-    # Interface React : les fichiers de web/dist, sinon index.html (routes /produits/..., /admin...).
+    # Interface React : les fichiers de frontend/dist, sinon index.html (routes /produits/..., /admin...).
     @app.get("/")
     @app.get("/<path:chemin>")
     def interface(chemin=""):
         if not INTERFACE.exists():
-            return "Interface non construite : lancez `npm --prefix web run build`.", 200, {"Content-Type": "text/plain"}
+            return "Interface non construite : lancez `npm --prefix frontend run build`.", 200, {"Content-Type": "text/plain"}
         if chemin and (INTERFACE / chemin).is_file():
             return send_from_directory(INTERFACE, chemin, max_age=3600)
         return send_from_directory(INTERFACE, "index.html", max_age=0)
@@ -103,7 +103,7 @@ def charger_env(fichier=Path(__file__).resolve().parent.parent / ".env"):
 
 
 if __name__ == "__main__":
-    from db import connecter
+    from outils.db import connecter
     from requetes.commandes import preparer_compteur_commandes
     from requetes.index import creer_index
 

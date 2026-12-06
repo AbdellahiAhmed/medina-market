@@ -8,9 +8,6 @@ INDEX = {
         IndexModel([("actif", 1), ("categorie", 1), ("prix", 1)], name="catalogue_categorie_prix"),
         # Catalogue (R3) : filtre par tag (index multiclé sur le tableau tags).
         IndexModel([("tags", 1), ("prix", 1)], name="catalogue_tag_prix"),
-        # Recherche plein texte, le nom pèse plus que la description.
-        IndexModel([("nom", "text"), ("description", "text"), ("tags", "text")], name="recherche_texte",
-                   weights={"nom": 10, "tags": 4, "description": 1}, default_language="french"),
         IndexModel([("sku", 1)], name="sku_unique", unique=True),
         # Espace vendeur : produits d'un vendeur.
         IndexModel([("vendeur_id", 1)], name="produits_vendeur"),
@@ -48,7 +45,7 @@ def creer_index(db):
 
 
 if __name__ == "__main__":
-    from db import connecter
+    from outils.db import connecter
 
     client, db = connecter()
     try:

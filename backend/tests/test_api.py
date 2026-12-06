@@ -141,8 +141,9 @@ def test_filtre_trie_et_masque_les_produits_retires(visiteur):
     assert tous["produits"][0]["prix_actuel"] == 27
 
 
-def test_recherche_plein_texte_et_parametres_invalides(visiteur):
-    assert visiteur.get("/api/produits?q=kilim").json["produits"][0]["sku"] == "ART-1"
+def test_recherche_par_nom_et_parametres_invalides(visiteur):
+    assert visiteur.get("/api/produits?q=KIL").json["produits"][0]["sku"] == "ART-1"
+    assert visiteur.get("/api/produits?q=(").json["total"] == 0
     assert visiteur.get("/api/produits?categorie=Mode&categorie=Maison").status_code == 400
     assert visiteur.get("/api/produits?prixMin=abc").status_code == 400
 

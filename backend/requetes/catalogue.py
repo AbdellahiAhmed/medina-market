@@ -1,5 +1,7 @@
 # Requêtes du catalogue public : page d'accueil et page d'un produit.
 
+import re
+
 # Tris proposés dans le catalogue. Le second critère (_id) départage les ex aequo :
 # sans lui, un produit au même prix pourrait apparaître sur deux pages.
 TRIS = {
@@ -7,13 +9,12 @@ TRIS = {
     "prix_desc":  [("prix", -1), ("_id", 1)],
     "note":       [("evaluation.moyenne", -1), ("_id", 1)],
     "recent":     [("date_ajout", -1), ("_id", 1)],
-    "pertinence": [("score", {"$meta": "textScore"}), ("_id", 1)],  # les plus proches de la recherche d'abord
 }
 
 
-# R1 + R3 : les produits actifs, filtrés par catégorie, tag, prix et stock.
+# R1 + R3 + R8 : les produits actifs, filtrés par catégorie, tag, prix, stock et nom.
 # Exemple : { "actif": true, "categorie": "Artisanat", "prix": { $gte: 50, $lte: 150 } }
-def filtre_catalogue(categorie=None, tag=None, prix_min=None, prix_max=None, en_stock=False, q=None):
+def filtre_catalogue(categorie=None, tag=None, prix_min=None, prix_max=None, en_stock=False, recherche=None):
     filtre = {"actif": True}
     if categorie:
         filtre["categorie"] = categorie
@@ -27,9 +28,16 @@ def filtre_catalogue(categorie=None, tag=None, prix_min=None, prix_max=None, en_
         filtre["prix"] = {"$lte": prix_max}
     if en_stock:
         filtre["stock"] = {"$gt": 0}
-    if q:
-        filtre["$text"] = {"$search": q}
+    if recherche:
+        filtre["nom"] = recherche_par_nom(recherche)
     return filtre
+
+
+# R8 : le nom contient le texte tapé, sans tenir compte des majuscules.
+# Exemple : "kilim" donne { "nom": { $regex: "kilim", $options: "i" } }
+# re.escape fait que les caractères spéciaux tapés, comme ( . *, sont cherchés comme du texte normal.
+def recherche_par_nom(texte):
+    return {"$regex": re.escape(texte), "$options": "i"}
 
 
 # R1 : la page du catalogue, triée et paginée, et le nombre total de produits.

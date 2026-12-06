@@ -5,9 +5,9 @@ import unicodedata
 
 from flask import Blueprint, current_app, jsonify, request
 
-from prix import avec_prix_actuel
+from outils.prix import avec_prix_actuel
 from requetes import catalogue
-from validation import ErreurHttp, booleen, choix, identifiant, nombre, pagination, parametre, texte
+from outils.validation import ErreurHttp, booleen, choix, identifiant, nombre, pagination, parametre, texte
 
 CATEGORIES = ["Alimentation", "Artisanat", "Beauté", "Maison", "Mode", "Électronique"]
 
@@ -23,20 +23,18 @@ def _ordre_francais(mot):
 @bp.get("/produits")
 def lister():
     args = request.args
-    q = texte(parametre(args, "q"), "q", max=80)
+    recherche = texte(parametre(args, "q"), "q", max=80)
     categorie = choix(parametre(args, "categorie"), "categorie", CATEGORIES)
     tag = texte(parametre(args, "tag"), "tag", max=40)
     prix_min = nombre(parametre(args, "prixMin"), "prixMin", min=0, max=1e6)
     prix_max = nombre(parametre(args, "prixMax"), "prixMax", min=0, max=1e6)
     en_stock = booleen(parametre(args, "enStock"), "enStock")
-    tri = choix(parametre(args, "tri"), "tri", list(catalogue.TRIS), "pertinence" if q else "prix_asc")
+    tri = choix(parametre(args, "tri"), "tri", list(catalogue.TRIS), "prix_asc")
     page, limite, saut = pagination(args)
-    if tri == "pertinence" and not q:
-        raise ErreurHttp(400, "le tri par pertinence demande une recherche (q)")
     if prix_min is not None and prix_max is not None and prix_min > prix_max:
         raise ErreurHttp(400, "prixMin doit être inférieur ou égal à prixMax")
 
-    filtre = catalogue.filtre_catalogue(categorie, tag, prix_min, prix_max, en_stock, q)
+    filtre = catalogue.filtre_catalogue(categorie, tag, prix_min, prix_max, en_stock, recherche)
     produits, total = catalogue.lister_produits(current_app.db, filtre, tri, saut, limite)
     return jsonify(produits=[avec_prix_actuel(p) for p in produits], page=page, limite=limite,
                    total=total, pages=math.ceil(total / limite), tri=tri)

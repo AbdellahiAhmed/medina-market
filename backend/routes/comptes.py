@@ -2,9 +2,9 @@
 Les requêtes MongoDB sont dans requetes/comptes.py."""
 from flask import Blueprint, current_app, g, jsonify, request
 
-import sessions
+from outils import sessions
 from requetes import comptes
-from validation import ErreurHttp, objet_json, texte
+from outils.validation import ErreurHttp, objet_json, texte
 
 EMAIL = r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"
 
