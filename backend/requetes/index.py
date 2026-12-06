@@ -54,6 +54,7 @@ if __name__ == "__main__":
     try:
         creer_index(db)
         for collection in INDEX:
-            print(f"{collection:<10} {', '.join(i['name'] for i in db[collection].list_indexes())}")
+            for index in db[collection].list_indexes():
+                print(collection, index["name"])
     finally:
         client.close()
