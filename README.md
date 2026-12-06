@@ -78,6 +78,11 @@ Toutes les requêtes MongoDB sont dans le dossier `backend/requetes/`, avec un f
 | Connexion | `comptes.py` | `client_par_email`, `vendeur_par_email` | |
 | Index | `index.py` | `INDEX` | |
 
+## Documents
+
+- [docs/Requetes_partie2.pdf](docs/Requetes_partie2.pdf) : les 29 requêtes de la Partie 2 (`requetes.js`), chacune avec une phrase d'explication.
+- [docs/Requetes_application.pdf](docs/Requetes_application.pdf) : les requêtes de la Partie 2 reprises dans l'application, avec le code Python correspondant.
+
 ## Organisation du code
 
 Le backend et le frontend utilisent les mêmes quatre noms : **catalogue**, **commandes**, **vendeur**, **comptes**. Pour un écran donné, on trouve donc la page, la route et la requête sous le même nom.
